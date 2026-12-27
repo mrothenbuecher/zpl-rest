@@ -6,7 +6,8 @@ var request = require('request');
 const ConfigHandler = require('./lib/config.js');
 const config = ConfigHandler.getConfig();
 
-// mustache
+// label templates
+const fillPlaceholders = require('./lib/placeholders.js');
 var Mustache = require('mustache');
 
 // express
@@ -294,11 +295,7 @@ rest.post('/rest/print', function(req, res) {
   job.data = req.body.data;
   job.job_id = typeof req.body.job_id !== 'undefined' ? req.body.job_id : null;
 
-
-  job.zpl = label.zpl;
-  for (key in job.data) {
-    job.zpl = job.zpl.replace("${" + key + "}", job.data[key])
-  }
+  job.zpl = fillPlaceholders(label.zpl, job.data);
 
   var mustache_reg = /{{(.*)}}/gm;
   if (mustache_reg.exec(job.zpl)) {
